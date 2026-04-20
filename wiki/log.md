@@ -221,6 +221,23 @@ Step 1 (Construct Contrastive Pairs) rewritten from a 4-line stub into a full su
 
 ---
 
+## 2026-04-20 — RareEffect ingest
+
+**Source renamed and ingested:**
+- `raw/nam-rareeffect-2024.pdf` (from `2024.06.23.24309366v1.full.pdf`) — Nam et al. 2024, medRxiv
+
+**Page created:**
+- `wiki/nam-rareeffect-2024.md` — source summary; method overview (3-step GLMM + BLUP), functional categories, UK Biobank results, comparison table with SKAT-O/GAUSS/DeepRVAT
+
+**Page updated:**
+- `wiki/research-directions-beyond-clinical-notes.md` — Direction 1 Step 1 now notes RareEffect BLUP estimates as an alternative to annotation-based variant weights, with the phenotype-circularity constraint documented
+- `wiki/index.md` — added nam-rareeffect-2024 entry
+
+**Key overlap finding:**
+RareEffect uses the same genotype matrix representation (G_{i,j} = minor allele counts) as our Direction 1 burden computation. Its BLUP variant effect sizes could replace our CADD/MAF-based weights with two improvements: directionality (signed effects) and data-driven shrinkage. The constraint: RareEffect requires a phenotype label, so weights must be derived from a proxy phenotype orthogonal to the cancer label to preserve phenotype-freedom.
+
+---
+
 **Key methodological change:**
 The pathway aggregation step (per-individual burden vector v_i) now uses GAUSS's core subset selection logic adapted to individual genotype burden scores:
 

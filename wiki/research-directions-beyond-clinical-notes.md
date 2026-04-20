@@ -57,18 +57,18 @@ Phenotype imputation methods that predict missing binary phenotypes from observe
 
 ---
 
-### Prior work relevant to Direction 3 (Contrastive Genetic Sub-typing)
+### Prior work relevant to Direction 2 (Contrastive Genetic Sub-typing)
 
 **[[taleb-contig-2022]] — ContIG (CVPR 2022)**
 The only published work using gene-level rare variant burden scores within a contrastive learning framework. Aligns retinal fundus images with three genetic modalities (raw SNPs, polygenic risk scores, gene-level pLOF burden scores) using InfoNCE loss in UK Biobank (155,238 individuals). Positive pairs = different modalities of the same individual; negatives = same modality of different individuals.
-- Gap 1: **Encodes images, not EHR trajectories.** ContIG's purpose is to improve visual representations — the image is the primary modality, and genetics are used to enrich it. Direction 3 encodes pre-diagnostic EHR sequences, which carry temporally structured clinical signal absent from fundus images.
-- Gap 2: **Positive pairs are defined by individual identity, not burden similarity.** In ContIG, the image and genetic data of the *same person* are a positive pair regardless of whether their genetic profile resembles any other patient's. Direction 3 defines positive pairs as *different patients* who share similar pathway burden profiles — this is what enables within-phenotype sub-type discovery.
+- Gap 1: **Encodes images, not EHR trajectories.** ContIG's purpose is to improve visual representations — the image is the primary modality, and genetics are used to enrich it. Direction 2 encodes pre-diagnostic EHR sequences, which carry temporally structured clinical signal absent from fundus images.
+- Gap 2: **Positive pairs are defined by individual identity, not burden similarity.** In ContIG, the image and genetic data of the *same person* are a positive pair regardless of whether their genetic profile resembles any other patient's. Direction 2 defines positive pairs as *different patients* who share similar pathway burden profiles — this is what enables within-phenotype sub-type discovery.
 - Gap 3: **No sub-typing or clustering.** ContIG produces better image representations for downstream classification tasks. It does not discover sub-types within a disease.
-- Gap 4: **Binary pLOF burden (0/1 per gene), not continuous weighted pathway burden.** ContIG's burden scores are binary indicators of pLOF presence. Direction 3 uses continuous GAUSS-adapted pathway-level burden vectors capturing the *magnitude* of disruption across a biologically meaningful gene set.
+- Gap 4: **Binary pLOF burden (0/1 per gene), not continuous weighted pathway burden.** ContIG's burden scores are binary indicators of pLOF presence. Direction 2 uses continuous GAUSS-adapted pathway-level burden vectors capturing the *magnitude* of disruption across a biologically meaningful gene set.
 
 **[[shmatko-delphi-2m-2024]] — Delphi-2M (medRxiv 2025)**
-Modified GPT-2 trained autoregressively on UK Biobank ICD code sequences, predicts 1,256 disease trajectory tokens. Provides continuous age positional encoding used as the backbone for Direction 3's EHR encoder.
-- Gap: Delphi-2M is self-supervised (next-token prediction); it has no genomic supervision signal and does not distinguish cancer sub-types. Direction 3 uses its architectural idea (continuous age positional encoding, token-per-event) but replaces the autoregressive objective with supervised contrastive learning guided by WGS burden similarity.
+Modified GPT-2 trained autoregressively on UK Biobank ICD code sequences, predicts 1,256 disease trajectory tokens. Provides continuous age positional encoding used as the backbone for Direction 2's EHR encoder.
+- Gap: Delphi-2M is self-supervised (next-token prediction); it has no genomic supervision signal and does not distinguish cancer sub-types. Direction 2 uses its architectural idea (continuous age positional encoding, token-per-event) but replaces the autoregressive objective with supervised contrastive learning guided by WGS burden similarity.
 
 **Multi-omics contrastive cancer sub-typing (DEDUCE, OmicsCL, DMCL, etc., 2023–2025)**
 A cluster of papers applying contrastive or self-supervised learning to TCGA-style multi-omics (gene expression, DNA methylation, miRNA, CNV) for cancer sub-type discovery.
@@ -78,7 +78,7 @@ A cluster of papers applying contrastive or self-supervised learning to TCGA-sty
 
 ---
 
-**Summary gap for Direction 3**: No published method uses cosine similarity of germline rare variant pathway burden vectors to define contrastive positive/negative pairs for training an EHR trajectory encoder for within-ICD cancer sub-type discovery.
+**Summary gap for Direction 2**: No published method uses cosine similarity of germline rare variant pathway burden vectors to define contrastive positive/negative pairs for training an EHR trajectory encoder for within-ICD cancer sub-type discovery.
 
 ---
 
@@ -99,12 +99,9 @@ A cluster of papers applying contrastive or self-supervised learning to TCGA-sty
 | Direction | Core idea | Key data used | Novelty |
 |---|---|---|---|
 | 1 | Genome-anchored latent case discovery | WGS burden + EHR | Genome as unbiased oracle for case rescue |
-| 3 | Contrastive genetic sub-typing | WGS pathway burden + EHR | Genetic similarity as contrastive supervision signal |
-| 4 | Wearable-anchored pre-diagnostic trajectory | Wearables + EHR | Multimodal temporal model on AoU's unique data |
+| 2 | Contrastive genetic sub-typing | WGS pathway burden + EHR | Genetic similarity as contrastive supervision signal |
 
-**Direction 4 is noted but not fully developed**: AoU Fitbit data (see [[aou-fitbit-data]]) is available in seven BigQuery tables covering heart rate (daily + minute-level), sleep stages (daily + epoch-level), activity (daily + intraday steps), and device metadata. Participants enrolled via the WEAR Study or BYOD consent. Signals of interest include pre-diagnostic activity decline, heart rate variability trends, and sleep stage disruption — all measurable years before a cancer ICD code is assigned. A multimodal temporal model combining Fitbit + EHR trajectories would be architecturally novel in AoU specifically. The key outstanding feasibility question is **sample overlap**: how many participants have both Fitbit data and WGS. This requires a query on the Researcher Workbench before investing in design. Adherence bias (non-wear days) must also be handled via the heart rate algorithm or step compliance filter (see [[aou-fitbit-data]]).
-
-**Directions 1 and 3 are the primary focus.** They share the same upstream computation (rare variant pathway burden scores) and can be integrated into a single pipeline.
+Both directions share the same upstream computation (rare variant pathway burden scores) and are integrated into a single pipeline.
 
 ---
 
@@ -127,6 +124,8 @@ The genome does. A person's rare variant burden in cancer driver genes was fixed
 > ```
 >
 > where j = rare variants in gene g, G_{i,j} = individual i's allele count (0/1/2), w_j = variant weight (e.g., CADD score or 1/√MAF(1−MAF)). This is purely a count of damaging rare variants per person per gene — entirely phenotype-free. SAIGE-GENE+ uses these same individual-level scores internally as input to its association test; here we use them directly as features without ever running the association test.
+>
+> **Alternative weighting — RareEffect (Nam et al. 2024)**: BLUP-estimated variant effect sizes from RareEffect can replace annotation-based w_j. These are more precise (data-driven shrinkage, signed direction) but require a phenotype label to estimate. To preserve phenotype-freedom, weights should be derived from a proxy phenotype orthogonal to the cancer label (e.g., IBD burden for colorectal pathway weighting), or used only as a sensitivity analysis. See [[nam-rareeffect-2024]].
 
 Aggregate to pathway level using a **GAUSS-adapted core subset selection** ([[dutta-gauss-2021|Dutta et al. 2021, AJHG]]). For individual i and pathway k containing genes g_1, ..., g_m:
 
@@ -230,7 +229,7 @@ If adding latent cases increases h² and random additions decrease it, the laten
 
 ---
 
-## Direction 3: Contrastive Genetic Sub-typing (Primary Novel Direction)
+## Direction 2: Contrastive Genetic Sub-typing (Primary Novel Direction)
 
 ### The Core Problem
 
@@ -242,6 +241,8 @@ Multiple biologically distinct cancer sub-types can share a single ICD code. For
 Clinical notes would have captured the pre-diagnostic narrative that distinguishes these. Without notes, standard GWAS treats all three as one phenotype — diluting all three genetic signals simultaneously.
 
 This direction discovers these sub-types unsupervised, using genetic pathway similarity as the organising signal.
+
+Direction 2 reuses both upstream components from Direction 1 — the per-individual pathway burden vectors (Direction 1 Step 1) and the bidirectional EHR encoder (Direction 1 Step 2). The steps below describe only what is unique to Direction 2.
 
 ### Step 1: Construct Contrastive Pairs from Genetic Burden Similarity
 
@@ -390,7 +391,7 @@ Run SAIGE separately for each cluster vs. all controls. If cluster-specific GWAS
 | DEDUCE / OmicsCL / DMCL (2023–2025) | RNA-seq, methylation, miRNA | Augmentation or multi-view omics | Yes — but tissue required |
 | [[di-edgar-ehr-2026\|EDGAR]] (medRxiv 2026) | EHR codes | Clinically validated deep phenotype labels | No |
 | [[shmatko-delphi-2m-2024\|Delphi-2M]] (medRxiv 2025) | EHR codes | Autoregressive next-token (self-supervised) | No |
-| **This work (Direction 3)** | **Pre-diagnostic EHR trajectory (multi-modal)** | **Rare variant pathway burden cosine similarity** | **Yes — no tissue required** |
+| **This work (Direction 2)** | **Pre-diagnostic EHR trajectory (multi-modal)** | **Rare variant pathway burden cosine similarity** | **Yes — no tissue required** |
 
 The specific claim to novelty: **using inter-patient cosine similarity of germline rare variant pathway burden vectors to define contrastive positive/negative pairs, training a multi-modal EHR trajectory encoder for within-ICD cancer sub-type discovery in a population biobank.** ContIG (the closest prior work) uses burden scores as an input modality with identity-based pairing — not as the pair-defining supervision signal — and encodes images, not EHR.
 
@@ -413,7 +414,7 @@ Gene set membership (MSigDB/KEGG lookup) + GAUSS-adapted core subset selection �
     │
     ├──────────────────────────────────┐
     ▼                                  ▼
-Direction 1:                      Direction 3:
+Direction 1:                      Direction 2:
   v_i used as regression target     pairwise sim(v_i, v_j) defines
   → train EHR → v_i predictor       positive/negative pairs
   → apply to undiagnosed pop         → train contrastive EHR encoder
@@ -426,15 +427,15 @@ Direction 1:                      Direction 3:
           sub-typed into biologically distinct groups
                    │
                    ▼
-          Direction 1+3 GWAS:
+          Direction 1+2 GWAS:
           Run SAIGE with sub-type-specific case definitions
           → higher h², more specific loci, ancestry-stratified
                    │
                    ▼
           Validation:
           Temporal conversion rates (Direction 1)
-          Survival analysis (Direction 3)
-          Cluster-specific GWAS replication (Direction 3)
+          Survival analysis (Direction 2)
+          Cluster-specific GWAS replication (Direction 2)
 ```
 
 The combined output is a set of genetically and clinically characterised cancer sub-phenotypes — exactly what Phase III of the original proposal aimed to produce from clinical notes, but derived from the genome and structured EHR alone.
@@ -449,7 +450,7 @@ The combined output is a set of genetically and clinically characterised cancer 
 
 3. **Ancestry stratification**: pathway burden scores and EHR patterns differ by ancestry. Contrastive pairs should be matched on ancestry (or ancestry PCs included as covariates) to avoid the encoder learning ancestry rather than biology.
 
-4. **Integration with Aims 1 and 2**: the sub-typed case definitions from Direction 3 can directly replace the ICD-only phenotypes in Aim 1 (SAIGE) and Aim 2 (TWAS). This turns the novelty into a complete proposal revision rather than an add-on.
+4. **Integration with Aims 1 and 2**: the sub-typed case definitions from Direction 2 can directly replace the ICD-only phenotypes in Aim 1 (SAIGE) and Aim 2 (TWAS). This turns the novelty into a complete proposal revision rather than an add-on.
 
 ---
 

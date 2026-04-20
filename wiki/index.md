@@ -25,6 +25,7 @@
 | [[clarke-deeprvat-2024]] | DeepRVAT: deep set network learning trait-agnostic gene impairment scores from rare variants; 35% more gene discoveries (Nature Genetics 2024) |
 | [[taleb-contig-2022]] | ContIG: contrastive learning aligning retinal images with SNPs/PGS/burden scores via per-individual identity pairs (CVPR 2022) |
 | [[bastarache-phers-2018]] | PheRS: rules-based Mendelian disease phenotype risk scores from HPO→EHR mapping; identifies unrecognised disease patterns (Science 2018) |
+| [[nam-rareeffect-2024]] | RareEffect: empirical Bayesian rare variant effect size estimation via BLUP; dual gene/variant-level output; improves rare-variant PRS over burden weights (medRxiv 2024) |
 | [[project-proposal-oncogenic-aou]] | User's research proposal: LLM-refined phenotyping for oncogenic GWAS in All of Us ⚠️ Phase III blocked |
 | [[aou-cdr-v8-data-dictionary]] | All of Us CDR v8 data dictionary: suppressed tables including clinical notes (C2024Q3R9) |
 | [[aou-fitbit-data]] | All of Us Fitbit data guide: 7 BigQuery tables (heart rate, sleep, activity, device); adherence bias preprocessing |

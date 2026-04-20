@@ -126,7 +126,6 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "wiki/research-directions-beyond-clinical-notes.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -136,7 +135,7 @@
                 "unlinkedCollapsed": true
               },
               "icon": "links-coming-in",
-              "title": "Backlinks for research-directions-beyond-clinical-notes"
+              "title": "Backlinks"
             }
           },
           {
@@ -145,12 +144,11 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "wiki/research-directions-beyond-clinical-notes.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
               "icon": "links-going-out",
-              "title": "Outgoing links from research-directions-beyond-clinical-notes"
+              "title": "Outgoing links"
             }
           },
           {
@@ -188,13 +186,12 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "wiki/research-directions-beyond-clinical-notes.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
               "icon": "lucide-list",
-              "title": "Outline of research-directions-beyond-clinical-notes"
+              "title": "Outline"
             }
           }
         ]
@@ -217,20 +214,21 @@
       "obsidotion:Pull from Notion": false
     }
   },
-  "active": "d84dfb56b7550903",
+  "active": "70c60ed9805bbbf2",
   "lastOpenFiles": [
-    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680208781",
-    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680145989",
-    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680142753",
-    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680139197",
-    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680073861",
-    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680070214",
-    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776679942466",
-    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776679909901",
-    "4913",
+    "wiki/log.md.tmp.11290.1776681019969",
+    "wiki/index.md.tmp.11290.1776681007653",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680999390",
+    "wiki/nam-rareeffect-2024.md",
+    "wiki/nam-rareeffect-2024.md.tmp.11290.1776680985335",
+    "raw/nam-rareeffect-2024.pdf",
     "wiki/research-directions-beyond-clinical-notes.md",
-    "wiki/~$search-directions-beyond-clinical-notes.docx",
-    "wiki/research-directions-beyond-clinical-notes.docx",
+    "raw/2024.06.23.24309366v1.full.pdf",
+    "raw/Unconfirmed 765788.crdownload",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680555858",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680553011",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680549863",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776680503715",
     "wiki/shmatko-delphi-2m-2024.md",
     "wiki/all-of-us-genomics-2024.md",
     "wiki/phenotype-imputation.md",
@@ -253,7 +251,6 @@
     "wiki/skat-o.md",
     "wiki/generative-health-models.md",
     "wiki/an-autocomplete-2023.md",
-    "wiki/prospective-cohort-study.md",
-    "wiki/synthetic-tabular-data.md"
+    "wiki/prospective-cohort-study.md"
   ]
 }
