@@ -118,7 +118,7 @@ The genome does. A person's rare variant burden in cancer driver genes was fixed
 
 ### Method
 
-**Step 1 — Compute per-individual pathway burden scores (input: WGS only, no phenotype)**
+### Step 1 — Compute per-individual pathway burden scores
 
 > **Important**: this step does NOT run SAIGE-GENE+ as an association test (which requires a phenotype). It computes raw individual-level weighted burden scores directly from the VCF:
 >
@@ -141,11 +141,72 @@ v_i ∈ R^K   (K = number of oncogenic pathways, e.g. Wnt, MMR, TGF-β, PI3K/AKT
 
 > **Why GAUSS-adapted over simple mean**: MAGMA's pathway aggregation requires GWAS summary statistics (phenotype-dependent) and a mean over all genes dilutes signal from sparse pathway activation — biologically, cancer driver pathways are typically disrupted by a small active subset of genes. GAUSS's core subset logic rewards concentrated per-person burden. The gene set membership lists (which genes belong to which pathway: MSigDB Hallmarks, KEGG cancer pathways) are still used as a lookup table — only the within-pathway aggregation function changes. All computation remains entirely phenotype-free.
 
-**Step 2 — Train: EHR trajectory → genetic risk score**
+### Step 2 — EHR Encoder and Training
 
-Using confirmed cancer cases as the training set (where you have both EHR history and WGS), train a model to predict the pathway burden vector v_i from the structured EHR trajectory up to 3 years before the cancer ICD code. The model learns: "what does the EHR of someone with high MMR-pathway burden look like in the years before diagnosis?"
+#### 2a. EHR encoder architecture
 
-**Step 3 — Apply to undiagnosed participants**
+Each patient's EHR is represented as a sequence of diagnosis events. Following Shmatko et al. (2025), each event is tokenised as its top-level ICD-10 code paired with the patient's age at that event in fractional years. Standard transformer positional encoding assigns integer positions (1, 2, 3, ...) to tokens, which is inappropriate for EHR data: the same two codes occurring 6 months apart vs. 6 years apart carry very different clinical meaning. We instead use continuous age positional encoding:
+
+```
+PE(age) = [sin(age / 10^(2k/d)),  cos(age / 10^(2k/d))]   for k = 0, 1, ..., d/2
+
+  age  = patient age at event, in fractional years (e.g. 24.3)
+  k    = frequency index — k=0 is the fastest clock, k=d/2 is the slowest
+  d    = embedding dimension (e.g. 512); larger d → more frequency pairs
+```
+
+**What this means intuitively**: the formula runs multiple sine/cosine pairs at progressively slower frequencies — think of it as multiple clocks running at different speeds. Fast-frequency pairs distinguish events that are months apart; slow-frequency pairs capture decade-scale position. Together they uniquely encode any age and preserve relative time differences: two events close in time produce similar PE vectors, two events far apart produce dissimilar ones. This lets the transformer learn patterns like "colitis appearing 7 years before cancer is different from colitis appearing 1 year before cancer" without any hard-coding.
+
+#### 2b. Worked example
+
+Consider a patient diagnosed with colorectal cancer at age 31.0. Their pre-diagnostic EHR produces the following token sequence (everything before age 31.0):
+
+```
+Position:   0        1        2        3        4        5
+Token:    [CLS]    K51      K57      K92      Z12      K63
+Age:        —      24.3     25.1     27.6     28.4     29.2
+
+K51  →  Ulcerative colitis                    (age 24.3)
+K57  →  Diverticular disease of intestine     (age 25.1)
+K92  →  Other diseases of digestive system    (age 27.6)
+Z12  →  Screening for malignant neoplasm      (age 28.4)
+K63  →  Polyp of colon                        (age 29.2)
+--- C18 (colorectal cancer, age 31.0) is the cutoff — excluded ---
+```
+
+The PE vectors for these tokens (d=4, two frequency pairs) illustrate how timing is encoded:
+
+| Token | Age | Fast clock sin/cos | Slow clock sin/cos |
+|---|---|---|---|
+| K51 | 24.3 | −0.88, −0.47 | 0.65, −0.76 |
+| K57 | 25.1 | −0.57, 0.82 | 0.59, −0.81 |
+| K63 | 29.2 | −0.74, −0.67 | 0.25, −0.97 |
+
+K51 and K57 are only 0.8 years apart — their fast-clock values already differ noticeably, so the model can detect the short gap. Their slow-clock values are nearly identical (0.65 vs 0.59), correctly reflecting that 0.8 years is negligible at a decade scale. K51 and K63 are 5 years apart — the slow clock now shows a clear difference (0.65 vs 0.25). A late-onset patient whose colitis appeared at age 56.3 would have sin(56.3) ≈ −0.43 for K51 — a completely different fast-clock value, signalling a distinct clinical trajectory.
+
+A special **[CLS] token** is prepended to every sequence. The encoder is a bidirectional transformer (BERT-style); the final hidden state of [CLS] is the patient embedding z_i ∈ R^d, summarising the full pre-diagnostic trajectory. The encoder is warm-started from Delphi-2M weights, then briefly adapted on AoU EHR sequences via next-token prediction before task-specific fine-tuning.
+
+#### 2c. Training objective
+
+The training set consists of confirmed cancer cases — patients who have both a cancer ICD code and WGS data, giving us ground-truth burden vectors v_i. Each patient's EHR is truncated 3 years before their diagnosis date, so the model must predict genomic burden from the pre-diagnostic trajectory alone.
+
+A regression head (2-layer MLP) maps z_i → v̂_i ∈ R^K. We train end-to-end minimising mean squared error:
+
+```
+L = (1/N) Σ_i ‖v̂_i − v_i‖²
+
+  v̂_i = predicted pathway burden vector for patient i
+  v_i  = actual GAUSS-adapted pathway burden vector (Step 1)
+  K    = number of oncogenic pathways
+```
+
+After training, the regression head is discarded. We apply the encoder to all undiagnosed participants and rank them by predicted burden magnitude — high-ranking individuals with no cancer ICD code are the latent cases.
+
+#### 2d. Future extensions
+
+The baseline encoder uses ICD codes only, following Delphi-2M. Once this foundation is validated, natural extensions include adding lab value trajectories (CBC, CEA, CRP), medication history (ATC codes), and AoU survey (PPI) responses as additional token types in the same sequence. These would provide richer signal but introduce missing-data and vocabulary complexity that should be addressed after the core approach is shown to work.
+
+### Step 3 — Apply to undiagnosed participants
 
 Apply the trained model to all participants without a cancer ICD code. Participants whose EHR trajectories predict a high cancer pathway burden but who have no diagnosis code are the **latent cases** — biologically at-risk individuals not yet captured by administrative coding.
 
@@ -235,80 +296,9 @@ The thresholds τ_high and τ_low should be calibrated rather than set arbitrari
 **3. Known sub-type calibration (if available)**: a small fraction of EOCRC patients in AoU may have MSI/MMR status from clinical records (e.g., pathology reports coded as secondary diagnoses or procedure codes). Use these to validate: do known dMMR patients form high-similarity pairs with each other and low-similarity pairs with known MSS patients? This provides direct empirical validation of the threshold before full training.
 
 
-### Step 2: Multi-modal EHR Encoder
+### Step 2: EHR Encoder
 
-#### 2a. Temporal scope: pre-diagnostic only
-
-Each patient's EHR input is **strictly truncated at the first cancer ICD code assignment**. All events on or after that date are excluded. Including post-diagnostic EHR would leak sub-type information through treatment codes — immunotherapy prescriptions directly reveal dMMR status, defeating the purpose. The encoder must learn sub-type signal entirely from the pre-diagnostic trajectory.
-
-#### 2b. Tokenization: ICD codes with continuous age encoding
-
-Following [[shmatko-delphi-2m-2024|Delphi-2M]], each diagnosis event is represented as a single token — the top-level ICD-10 code — paired with the patient's age (in fractional years) at that event. Standard transformer positional encoding assigns integer positions (1, 2, 3, ...) to tokens, which is wrong for EHR: the same two codes occurring 6 months apart vs. 6 years apart carry very different clinical meaning. Continuous age encoding preserves this temporal structure.
-
-Each token's position is encoded as a sinusoidal function of age:
-
-```
-PE(age) = [sin(age / 10^(2k/d)),  cos(age / 10^(2k/d))]   for k = 0, 1, ..., d/2
-
-  age  = patient age at event, in fractional years (e.g. 24.3)
-  k    = frequency index — k=0 is the fastest clock, k=d/2 is the slowest
-  d    = embedding dimension (e.g. 512); larger d → more frequency pairs
-```
-
-**What this means intuitively**: the formula runs multiple sine/cosine pairs at progressively slower frequencies — think of it as multiple clocks running at different speeds. Fast-frequency pairs distinguish events that are months apart; slow-frequency pairs capture decade-scale position. Together they uniquely encode any age and preserve relative time differences: two events close in time produce similar PE vectors, two events far apart produce dissimilar ones. This lets the transformer learn patterns like "colitis appearing 7 years before cancer is different from colitis appearing 1 year before cancer" without any hard-coding.
-
-This replaces the standard learned positional embedding entirely.
-
-A special **[CLS] token** is prepended to every sequence. The encoder is a bidirectional transformer (BERT-style, not autoregressive like Delphi-2M); the final hidden state of [CLS] is the patient embedding z_i ∈ R^d, summarising the full pre-diagnostic trajectory.
-
-#### 2c. Worked example: a hypothetical EOCRC patient
-
-Consider a patient diagnosed with colorectal cancer at age 31.0. Their pre-diagnostic EHR produces the following token sequence (everything before age 31.0):
-
-```
-Position:   0        1        2        3        4        5
-Token:    [CLS]    K51      K57      K92      Z12      K63
-Age:        —      24.3     25.1     27.6     28.4     29.2
-
-K51  →  Ulcerative colitis                    (age 24.3)
-K57  →  Diverticular disease of intestine     (age 25.1)
-K92  →  Other diseases of digestive system    (age 27.6)
-Z12  →  Screening for malignant neoplasm      (age 28.4)
-K63  →  Polyp of colon                        (age 29.2)
---- C18 (colorectal cancer, age 31.0) is the cutoff — excluded ---
-```
-
-The PE vectors for these tokens (d=4, two frequency pairs) illustrate how timing is encoded:
-
-| Token | Age | Fast clock sin/cos | Slow clock sin/cos |
-|---|---|---|---|
-| K51 | 24.3 | −0.88, −0.47 | 0.65, −0.76 |
-| K57 | 25.1 | −0.57, 0.82 | 0.59, −0.81 |
-| K63 | 29.2 | −0.74, −0.67 | 0.25, −0.97 |
-
-K51 and K57 are only 0.8 years apart — their fast-clock values already differ noticeably, so the model can detect the short gap. Their slow-clock values are nearly identical (0.65 vs 0.59), correctly reflecting that 0.8 years is negligible at a decade scale. K51 and K63 are 5 years apart — the slow clock now shows a clear difference (0.65 vs 0.25).
-
-A late-onset patient whose colitis appeared at age 56.3 would have sin(56.3) ≈ −0.43 for K51 — a completely different fast-clock value from −0.88 at age 24.3. The same ICD code at a different life stage is treated as a distinct input.
-
-The continuous age encoding for K51 at age 24.3 (with d = 4 for illustration):
-
-```
-PE(24.3) = [sin(24.3/1),   cos(24.3/1),   sin(24.3/10),  cos(24.3/10)]
-         = [sin(24.3),     cos(24.3),     sin(2.43),     cos(2.43)  ]
-         ≈ [-0.88,         -0.47,          0.65,          -0.76      ]
-```
-
-This vector is added to the K51 token embedding before being passed into the transformer. The 5-year-earlier K51 event at age 19.3 would produce a different PE vector, so the model sees the same ICD code but at a different age as a distinct input — the trajectory timing matters.
-
-For comparison, a patient diagnosed at age 62.0 whose colitis appeared at age 56.3 would have K51 encoded at age 56.3 — a numerically distinct PE vector — signalling a late-onset inflammatory trajectory rather than a young-onset one.
-
-#### 2d. Future extensions
-
-The baseline encoder uses ICD codes only, following Delphi-2M. Once this foundation is validated, natural extensions include adding lab value trajectories (CBC, CEA, CRP), medication history (ATC codes), and AoU survey (PPI) responses as additional token types in the same sequence. These would provide richer sub-type signal — pre-diagnostic CEA elevation or long-term NSAID use are not captured by ICD codes alone — but introduce missing-data and vocabulary complexity that should be addressed after the core approach is shown to work.
-
-#### 2e. Projection head
-
-Following standard contrastive learning practice (SimCLR, SupCon), a 2-layer MLP projection head maps z_i → h_i ∈ R^{128}. The contrastive loss (Step 3) is computed on h_i; the projection head is discarded after training, and z_i is used for clustering (Step 4). This decouples the contrastive training objective from the downstream embedding geometry.
+We use the same bidirectional transformer encoder described in Direction 1 Step 2, with one difference in temporal scope: each patient's EHR is **strictly truncated at the first cancer ICD code assignment** rather than 3 years prior. Post-diagnostic treatment codes actively leak sub-type information — immunotherapy prescriptions directly reveal dMMR status — so the cutoff must be exact. A 2-layer MLP projection head then maps z_i → h_i ∈ R^{128}; the contrastive loss (Step 3) is computed on h_i and the head is discarded after training, leaving z_i for clustering.
 
 ### Step 3: Contrastive Objective
 
