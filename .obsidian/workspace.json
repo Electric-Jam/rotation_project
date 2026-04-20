@@ -1,0 +1,256 @@
+{
+  "main": {
+    "id": "681796970dd25e2c",
+    "type": "split",
+    "children": [
+      {
+        "id": "92acec12b303915d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "d84dfb56b7550903",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "wiki/research-directions-beyond-clinical-notes.md",
+                "mode": "preview",
+                "source": false
+              },
+              "pinned": true,
+              "icon": "lucide-file",
+              "title": "research-directions-beyond-clinical-notes"
+            }
+          },
+          {
+            "id": "cd0266384e5ba04e",
+            "type": "leaf",
+            "state": {
+              "type": "pdf",
+              "state": {
+                "file": "raw/shmatko-delphi-2m-2024.pdf"
+              },
+              "icon": "lucide-file-text",
+              "title": "shmatko-delphi-2m-2024"
+            }
+          }
+        ]
+      },
+      {
+        "id": "5c738500199b1921",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "70c60ed9805bbbf2",
+            "type": "leaf",
+            "pinned": true,
+            "state": {
+              "type": "graph",
+              "state": {},
+              "pinned": true,
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "504266a62efa646a",
+    "type": "split",
+    "children": [
+      {
+        "id": "49c1c97a00a947f7",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "d795082eb1d60e68",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "1dcbbdb2af6ae211",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "6fde8c270c4b56f5",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 340.5
+  },
+  "right": {
+    "id": "ca0c636ba596cc64",
+    "type": "split",
+    "children": [
+      {
+        "id": "d38e2ee8b76f2ede",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "b611ddde6981d171",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "cdc8e06f7ed626e8",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "53239706a8fb9d28",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "8b3fce756d180eb0",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "c417e752472735b6",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 200
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
+      "terminal:Open terminal": false,
+      "obsidotion:Upload to Notion": false,
+      "obsidotion:Pull from Notion": false
+    }
+  },
+  "active": "d795082eb1d60e68",
+  "lastOpenFiles": [
+    "4913",
+    "wiki/research-directions-beyond-clinical-notes.md",
+    "wiki/~$search-directions-beyond-clinical-notes.docx",
+    "wiki/research-directions-beyond-clinical-notes.docx",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776674834213",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776674828303",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776674822273",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776674819075",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776674814788",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776674799676",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776674791521",
+    "wiki/research-directions-beyond-clinical-notes.md.tmp.11290.1776674706009",
+    "wiki/shmatko-delphi-2m-2024.md",
+    "wiki/all-of-us-genomics-2024.md",
+    "wiki/phenotype-imputation.md",
+    "wiki/index.md",
+    "raw/aou-fitbit-data-guide.md",
+    "Clippings/Resources for Using Fitbit Data.md",
+    "wiki/aou-fitbit-data.md",
+    "wiki/project-proposal-oncogenic-aou.md",
+    "raw/Resources for Using Fitbit Data.md",
+    "related-concept-1.md",
+    "wiki/bastarache-phers-2018.md",
+    "wiki/taleb-contig-2022.md",
+    "wiki/clarke-deeprvat-2024.md",
+    "wiki/garg-milton-2024.md",
+    "wiki/gauss.md",
+    "wiki/dutta-gauss-2021.md",
+    "wiki/open-access-research-data.md",
+    "wiki/sudlow-uk-biobank-2015.md",
+    "wiki/gwas.md",
+    "wiki/skat-o.md",
+    "wiki/generative-health-models.md",
+    "wiki/an-autocomplete-2023.md",
+    "wiki/prospective-cohort-study.md",
+    "wiki/synthetic-tabular-data.md"
+  ]
+}
